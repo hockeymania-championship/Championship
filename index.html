@@ -1775,13 +1775,12 @@ const G3=(()=>{
   /* genollera: closca rígida arrodonida amb ventilació i franja taronja, i funda tova al voltant del genoll (x costat, y davant, z amunt) */
   GEAR.knee=mergeParts((put,M)=>{
    put(new T3.CylinderGeometry(1,1,2.3,28,1,true),'#26282c',TRS(M,0,-.05,-.1,Math.PI/2,0,0,.95,1,.92));
-   for(const z of [1.02,-1.15])put(new T3.TorusGeometry(.96,.07,8,28),'#3a3c41',TRS(M,0,-.05,z,0,0,0,1,.95,1));
    put(new T3.SphereGeometry(1,32,22),'#1b1d21',TRS(M,0,.32,.02,0,0,0,1.02,.78,1.13));
    for(const sd of [-1,1])for(const z of [-.4,0,.4])put(new T3.BoxGeometry(.07,.32,.2),'#0b0c0e',TRS(M,sd*.86,.42,z,0,0,-sd*.5));
    put(new T3.BoxGeometry(.62,.06,.08),'#ff5a1f',TRS(M,0,1.06,.48,-.35));put(new T3.BoxGeometry(.4,.06,.06),'#ff5a1f',TRS(M,0,1.08,.3,-.25))});
   /* guant de jugador: puny, dors encoixinat per segments (color de l'equip), dits i polze; centrat a la mà, z = cap als dits */
   GEAR.glove=mergeParts((put,M)=>{
-   put(new T3.CylinderGeometry(1.0,1.1,1.15,26,1,true),BK,TRS(M,0,0,-1.1,Math.PI/2));put(new T3.TorusGeometry(1.06,.09,8,26),W,TRS(M,0,0,-1.66));
+   put(new T3.CylinderGeometry(1.0,1.1,1.15,26,1,true),BK,TRS(M,0,0,-1.1,Math.PI/2));
    put(new T3.SphereGeometry(1,28,20),W,TRS(M,0,.05,-.05,0,0,0,.98,.82,.98));
    for(const [z,w] of [[-.45,1.55],[.05,1.6],[.52,1.5]])put(new T3.BoxGeometry(w,.34,.42),W,TRS(M,0,.62,z,0,0,0));
    for(const [z,w] of [[-.2,1.62],[.29,1.6]])put(new T3.BoxGeometry(w,.36,.05),BK,TRS(M,0,.6,z));
@@ -1973,12 +1972,12 @@ const G3=(()=>{
   api.ok=true}catch(e){api.ok=false;api.err=String(e);if(cv3)cv3.remove();cv3=null}}
  /* qualitat adaptativa: si el mòbil no arriba, baixa la resolució; si va sobrat, la torna a pujar */
  let pxrMax=1,pxrCur=0,lastT=0,ema=16,adjT=0,menuN=0;
- function setCamera(sx,sy,w=CW,h=CH,pr0=0){if(!pxrCur){pxrMax=Math.min(devicePixelRatio||1,2);pxrCur=isTouch()?Math.min(pxrMax,1.5):pxrMax}
+ function setCamera(sx,sy,w=CW,h=CH,pr0=0){if(!pxrCur){pxrMax=Math.min(devicePixelRatio||1,2);pxrCur=pxrMax}
   const px=pr0||pxrCur,W=Math.round(w*px),H=Math.round(h*px);if(cv3.width!==W||cv3.height!==H){R.setPixelRatio(px);R.setSize(w,h,false)}
   cam.matrix.set(1,0,0,CAM.x, 0,ct,st,CAM.z, 0,-st,ct,CAM.y, 0,0,0,1);cam.matrixWorld.copy(cam.matrix);cam.matrixWorldInverse.copy(cam.matrix).invert();
   const n=1,f=260,ox=OX+PAN+sx,oy=OY+sy;cam.projectionMatrix.set(2*K/w,0,1-2*ox/w,0, 0,2*K/h,2*oy/h-1,0, 0,0,-(f+n)/(f-n),-2*f*n/(f-n), 0,0,-1,0);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}
  function perf(){const now=performance.now();if(lastT){const d=now-lastT;if(d<250)ema=ema*.94+d*.06}lastT=now;
-  if(now-adjT>2500&&SIM.includes(state)&&!document.hidden){adjT=now;if(ema>21&&pxrCur>1)pxrCur=Math.max(1,pxrCur-.25);else if(ema<14.5&&pxrCur<pxrMax)pxrCur=Math.min(pxrMax,pxrCur+.25)}}
+  if(now-adjT>2500&&SIM.includes(state)&&!document.hidden){adjT=now;if(ema>24&&pxrCur>1.5)pxrCur=Math.max(1.5,pxrCur-.25);else if(ema<14.5&&pxrCur<pxrMax)pxrCur=Math.min(pxrMax,pxrCur+.25)}}
  api.stats=()=>({ema:+ema.toFixed(1),pxr:pxrCur,calls:R?R.info.render.calls:0,tris:R?R.info.render.triangles:0});
  let escId=0;const ESCID=new WeakMap();
  function ensureFloor(){const ei=ESC?(ESCID.get(ESC)||(ESCID.set(ESC,++escId),escId)):0,fk=VENK+(showEsc()?'e':'h')+(HMC.ok?1:0)+'|'+ei;if(fk===floorKey)return;if(floorMesh){root.remove(floorMesh);floorMesh.material.map.dispose()}
@@ -2061,7 +2060,7 @@ const G3=(()=>{
   const cam=new T3.PerspectiveCamera(opt.fov||34,1,.1,200),c3=v=>new T3.Vector3(v[0],v[2],v[1]);
   let raf=0,t0=performance.now(),done=false;const st={ps,stop(){if(done)return;done=true;cancelAnimationFrame(raf);for(const o of ps)for(const m of o.F.all)rt.remove(m);fl.material.map.dispose();back.material.map.dispose();if(cv2.parentNode)cv2.remove();if(STG===st)STG=null}};
   const loop=now=>{if(done)return;const tt=(now-t0)/1000;try{if(opt.anim)opt.anim(tt,ps.map(o=>o.p));
-   const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,px=Math.min(devicePixelRatio||1,isTouch()?1.5:2);if(cv2.width!==Math.round(w*px)||cv2.height!==Math.round(h*px)){R2.setPixelRatio(px);R2.setSize(w,h,false)}
+   const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,px=Math.min(devicePixelRatio||1,2);if(cv2.width!==Math.round(w*px)||cv2.height!==Math.round(h*px)){R2.setPixelRatio(px);R2.setSize(w,h,false)}
    const C=(opt.cam&&opt.cam(tt,w/h))||{pos:[CXW,CYW+12,4],at:[CXW,CYW,1]};cam.aspect=w/h;cam.fov=C.fov||opt.fov||34;cam.position.copy(c3(C.pos));cam.up.set(0,1,0);cam.lookAt(c3(C.at));cam.updateProjectionMatrix();
    for(const o of ps)poseFig(o.F,o.p,o.col);R2.render(sc,cam)}catch(e){console.error(e);st.stop();return}raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);return STG=st}catch(e){console.error(e);return null}};
@@ -2828,7 +2827,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.6';var JOK_BUILD='1.36.1';var JOK_DATE='20/12/2026';
+var JOK_V='1.6';var JOK_BUILD='1.36.2';var JOK_DATE='20/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
